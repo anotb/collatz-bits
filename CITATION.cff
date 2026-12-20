@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the note or the version of the Lean proofs you used."
+title: "Fast Collatz paths with prescribed bits"
+authors:
+  - family-names: Banthia
+    given-names: Rahil
+type: software
+license: Apache-2.0
+version: 1.0.0
+repository-code: "https://github.com/anotb/collatz-bits"

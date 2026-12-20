@@ -1,0 +1,96 @@
+version: v0.4
+project:
+  name: "The sharp Collatz deadline for two prescribed binary digits"
+  description: |
+    Choose two digits below the leading 1 of an m-bit number, and set
+    each to 0 or 1. For every m at least 8, the remaining digits can be
+    filled in so the number reaches 1 in at most m + 10 ordinary Collatz
+    steps. No smaller deadline works for every choice.
+    Starting with any such fast completion and protecting two positions,
+    some other bit can be flipped so that every visit to 1 takes at least
+    m - 1 + 31(m - 7)/120 steps. At 100 bits every choice admits a pair
+    differing in one of the last four bits. Both starts reach 1, one
+    within 110 steps and the other after at least 1,289. With the same two
+    prescribed digits there is also a start exceeding 2^154 and taking
+    over 2,000 steps to reach 1.
+  authors:
+  - Rahil Banthia
+  license: Apache-2.0
+  responsible_maintainers:
+  - Rahil Banthia
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11B83
+sources:
+- title: "Fast Collatz paths with prescribed bits"
+  authors:
+  - Rahil Banthia
+  type: original-proof
+  relationship: other
+  note: |
+    The proofs and the accompanying note were developed together. Sections
+    1 and 2 and the table in Appendix A give the mathematical arguments
+    and the witnesses for the four statements.
+- title: "What is a covering array?"
+  id: https://math.nist.gov/coveringarrays/coveringarray.html
+  type: other
+  relationship: background
+  note: Terminology for the question of how few starts can cover all choices.
+- title: "Explicit density bounds for Collatz convergence"
+  id: https://github.com/anotb/collatz-density
+  authors:
+  - Rahil Banthia
+  type: other
+  relationship: background
+  note: Used only in the paper argument about logarithmic lists.
+- title: "Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps"
+  id: https://arxiv.org/abs/2611.39424
+  authors:
+  - Aleksandar Petojević
+  - Shunya Tamura
+  type: paper
+  relationship: background
+  note: Only the paper argument about logarithmic lists uses adjacent synchronization.
+related_formalizations: []
+status:
+  scope: |
+    Solution.lean proves four results, deadline, delay, flip100 and climb100.
+    Challenge.lean states them independently for comparison. The underlying
+    proof files are in lean/ and import only the Lean standard library.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI GPT-6
+    framework: Codex
+    tool_setup: |
+      Developed the mathematics, searched for and checked the finite witness
+      lists, wrote the Lean proofs, drafted the paper and prepared the
+      comparison. Separate agents checked arguments and examples.
+  - method: agent
+    models:
+    - Gemini 4 Neon
+    framework: Antigravity
+    tool_setup: Editorial feedback on the exposition.
+  notes: Rahil Banthia directed the project and maintains the work.
+fidelity:
+  divergences: |
+    The all-length delay is a lower bound for any visit and does not assert
+    that the modified number returns. The 100-bit statement proves both
+    returns. Optimality of 1,289 uses a separate exhaustive calculation.
+    The counting, covering and general target results in Sections 3 to 9
+    are paper arguments.
+review:
+  status: agent-reviewed
+  notes: |
+    The proof modules were built and replayed locally with Lean 4.35.0.
+    The comparison statements were checked against the definitions of
+    an ordinary step, bit position and first arrival.

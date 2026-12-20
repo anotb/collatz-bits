@@ -1,0 +1,362 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=58bp,right=58bp,top=62bp,bottom=62bp]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs}
+\definecolor{greenink}{HTML}{056B6B}
+\definecolor{ink}{HTML}{182631}
+\definecolor{slate}{HTML}{42596A}
+\usepackage[colorlinks=true,urlcolor=greenink,linkcolor=greenink]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus .3pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\baselinestretch}{1.05}
+\newcommand{\heading}[2]{\noindent{\color{greenink}\sffamily\bfseries #1}\ \ \ {\sffamily\bfseries\LARGE #2}\par\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\color{greenink}\sffamily\bfseries #1}\par}
+\newcommand{\diagram}[1]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\F}{\mathcal F}
+\newcommand{\M}{\mathcal M}
+\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Fast Collatz paths with prescribed bits\par}
+\vspace{6pt}
+{\sffamily Rahil Banthia\par}\vspace{6pt}
+One Collatz step halves an even number or triples an odd number and adds 1. Start with a 1 followed by 99 blanks. Give any two blanks a 0 or a 1. How quickly can we reach 1 if we get to choose the other 97 bits?
+\diagram{intro}
+\textbf{Every choice allows a finish within 110 steps.} When the third and fourth bits from the left are both 1, even the fastest completion needs all 110. Take the binary number $1011$ followed by 96 zeros. After 96 halvings this leaves 11, which takes 14 more steps.
+
+\textbf{One bit can change the wait.} Whatever two digits you picked, there is a completion reaching 1 in at most 110 steps with a free zero among the last four digits. Turn that zero into a one, leaving your digits untouched, and it takes at least 1,289 steps. In the example, adding 2 to the starting number changes the trip from 110 steps to 1,506. Appendix A gives all 42 pairs and the sharpness check.
+
+Dropping the one-bit restriction, every prescription also allows a start that climbs above $2^{154}$ and takes over 2,000 steps to reach 1. Lean verifies these examples and Theorem 1.
+
+\sub{Two prescribed bits}
+Write $C(x)=x/2$ for even $x$ and $C(x)=3x+1$ for odd $x$. Each application counts as one step. Write $\tau(x)$ for the first time the orbit reaches 1, with $\tau(x)=\infty$ if it never does. In an $m$-bit integer the leading digit is fixed. The remaining $n=m-1$ positions are numbered $0$ to $n-1$ from the right.
+
+\textbf{Theorem 1.} For every $m\ge8$, any prescription of two distinct positions has an $m$-bit completion reaching 1 within $m+10$ ordinary steps. Ten is the least possible allowance for every such $m$.
+
+\sub{How many numbers cover all the choices?}
+Put the completed numbers in rows. Require each set of $k$ columns below the leading 1 to display all $2^k$ settings. This is a binary covering array [1]. With no time requirement, $\Theta_k(\log m)$ rows suffice and are necessary for fixed $k\ge2$.
+
+\textbf{Theorem 2.} For each fixed $k\ge2$, all the choices can be covered with $\tau(x)\le m+B$ for a constant $B$ depending only on $k$, once $m$ is sufficiently large. For \emph{any} fixed $B$ that allows full coverage, the minimum list size is $\Theta_{k,B}(m^{\lfloor k/2\rfloor})$.
+
+\textbf{Theorem 3.} For pairs and triples at all sufficiently large widths, allowing $8\log_2 m$ extra steps above $m$ brings the list down to $O(\log m)$ rows. No sublogarithmic allowance can do this.
+
+Theorems 2 and 3 are proved on paper. Theorem 2 uses elementary arithmetic, and Theorem 3 uses positive density and synchronization results for Collatz.
+
+\newpage
+
+\heading{1}{Two digits and ten extra steps}
+\sub{Inserting free bits}
+Use $n=m-1$ and a deadline of $n+11$. The following lists cover every pair at the two initial lengths. Direct iteration checks the deadline in each case.
+\[
+ \begin{array}{c|rrrrrrr}
+ n=7&140&150&181&186&201&212&227\\
+ n=8&280&301&362&373&403&424&454
+ \end{array}
+\]
+For $n\ge9$, if the last bit is free or forced to zero, end in zero and apply induction to the shorter word. If only one prescription remains, add an arbitrary second one. Doubling the shorter start costs one step.
+
+Suppose the last bit is 1. If the other specified position is $j\ge3$, first solve the problem two bits shorter, with a 1 at position 0 and the other bit at $j-2$. For this odd solution $x$, take $4x+1$. Its first step gives $4(3x+1)$, so after two extra halvings it rejoins the path from $x$.
+
+For $j=1$ or $2$, it suffices to produce both endings $011$ and $101$. The following six lengths start two infinite families.
+\[
+ \begin{array}{c|rrrrrr}
+ n&7&8&9&10&11&12\\ \hline
+ 011&227&403&739&1507&2275&4835\\
+ 101&141&277&565&1109&2261&4437
+ \end{array}
+\]
+Extend the first row by $x\mapsto64x+35$ and the second by $x\mapsto64x+21$. They keep the ending and add six bits. In the first row $C^3(x)=(9x+5)/2$ and $C^3(64x+35)=64C^3(x)$. In the second row $C(64x+21)=64C(x)$. Six halvings suffice in either case.
+
+\sub{Why one step less fails}
+Prescribe the third and fourth digits from the left to be 1. Then $b\,2^l\le x<(b+1)2^l$ with $b=11$ or $15$ and $l=m-4$. Group every odd step with its first halving into one shortcut $T$. After $l$ shortcuts with $r$ odd departures the value lies in
+\[
+                 [\,3^r b,\,3^r(b+1)\,).
+\]
+In fact each shortcut removes a factor of two from the interval scale and an odd one triples both endpoints. The upper end remains strict by integrality. The path has stayed above 1.
+
+A deadline of $m+9$ leaves $13-r$ ordinary steps. For $r\ge4$, even $2^9$ is below $11\cdot3^4$. For $0\le r\le3$ direct iteration in the indicated intervals gives the following minima.
+\[
+\begin{array}{l|rrrr}
+ r&0&1&2&3\\ \hline
+ \text{Steps left}&13&12&11&10\\
+ \text{Fewest steps for }b=11&14&13&12&11\\
+ \text{Fewest steps for }b=15&17&16&15&14
+\end{array}
+\]
+The two rows cover just $2(1+3+9+27)=80$ integers. This proves Theorem 1.
+
+
+\newpage
+
+\heading{2}{How far apart can the paths be?}
+In the next example the starts differ in just the last digit. Both are 100 bits long. The smaller is $x=1{,}001{,}577{,}310{,}638{,}699{,}256{,}682{,}837{,}792{,}080$. The larger is $x+1$.
+\diagram{pair}
+{\small\color{slate}The vertical axis gives the bit length at each ordinary step. Both first-visit times have been checked in Lean.}
+
+\sub{Choosing low digits through parities}
+
+Use the shortcut $T(x)=x/2$ for even $x$ and $T(x)=(3x+1)/2$ for odd $x$. After $j$ shortcuts with $s$ odd departures, the state is
+\[
+ T^j(x)=3^s\lfloor x/2^j\rfloor+c,\qquad 0\le c<3^s.
+\]
+Initially $s=c=0$. If the next input digit is $b$, put $e=(3^s b+c)\bmod 2$. Then
+\[
+          s'=s+e,\qquad 2c'=3^{s+e}b+3^ec+e .                     \tag{1}
+\]
+This preserves the carry bound. Given the old state, choosing the next parity $e$ is equivalent to choosing $b$. Moreover $b=\lfloor2c'/3^{s'}\rfloor$ since $3^e c+e<3^{s'}$.
+
+
+\sub{A high completion at every width}
+Prescribe any $k$ of the $n$ positions. Work from right to left, honoring the prescribed digits and choosing an odd departure at every free position. By (1) this is always possible. After $n$ shortcuts there have been $s\ge n-k$ odd departures, and the value is $3^s+c$. Its immediate predecessor in the ordinary path is twice that large. Consequently for $n\ge1$ this completion satisfies
+\[
+            \max_{0\le j\le n+s} C^j(x)\ge 2\cdot3^{n-k},\qquad
+            \tau(x)\ge n+(n-k)\log_2 6 .
+\]
+Indeed the prefix costs $n+s$ steps. No earlier shortcut can have reached 1 since $T^j(x)\ge 2^{n-j}$ for $j<n$. The remaining path needs at least $s\log_2 3$ halvings if it reaches 1.
+
+With $n=99$ and $k=2$ this already gives a peak above $2^{154}$ and at least 350 steps. The 21 long paths in Section 9 go further and certify a return to 1. The general lower bound requires no assumption about eventual return.
+
+\newpage
+
+\heading{2.1}{One changed bit at every length}
+At 100 bits we can follow both paths all the way home. What survives when the input is arbitrarily long?
+
+\textbf{Proposition.} Take \emph{any} $m$-bit start $x$ with $\tau(x)\le m+10$, $m\ge8$. Protect any two of the $n=m-1$ positions below its leading 1. Some other position can be flipped to give a number $y$ with
+\[
+          \tau(y)\ \ge\ n+\frac{31}{120}(n-6).
+\]
+Thus the change can cost more than a quarter of the bit length in extra steps for all sufficiently large inputs. This lower bound also allows a path that never reaches 1.
+
+\sub{Find a run of halvings}
+An orbit reaching 1 after $q$ odd departures and $E$ halvings satisfies $2^E\ge 2^n3^q$. Hence $\tau(x)\ge n+q\log_2 6$. Since $6^5>2^{11}$, the entire short path has at most four odd steps.
+
+The first $n$ shortcuts therefore have at most five runs of even departures. At least $n-6$ even positions are unprotected. Some run contains at least $(n-6)/5$ of them. Flip the digit at its first unprotected position $j$. There are still $L\ge(n-6)/5$ consecutive even departures starting there, including that position.
+
+\sub{A small displacement must stay nonzero}
+If the earlier shortcuts had $s$ odd departures, the two values at time $j$ differ by exactly $3^s$, by (1). Since $T^j(x)$ is divisible by $2^L$, the next $L$ parities of $y$ are those of the small signed integer $z=\pm3^s$. Only the lowest $L$ digits matter, and the shortcut rule also makes sense for negative integers.
+
+If this signed path makes $r$ odd moves, it ends at an integer of absolute value at most $3^s 4^r/2^L$. Indeed $|3z+1|\le4|z|$ for every nonzero integer. No nonzero integer can map to zero. Thus $2^L\le 3^s 4^r\le 4^{s+r}$ and the modified path already has at least $L/2$ odd moves. The clock inequality applied to $y$, with $\log_2 6>31/12$ from $3^{12}>2^{19}$, proves the claim. Lean checks this argument in \code{force\_delay} and its combination with Theorem 1 in \code{at\_every\_length}.
+
+\sub{How many flips preserve the short deadline?}
+For a given $s$, the signed path can afford at most $4-s$ odd departures. Iteration from $\pm3^s$ gives the longest allowed lengths below.
+\[
+\begin{array}{c|rrrrr}
+ s&0&1&2&3&4\\ \hline
+ +3^s&8&7&3&1&0\\
+ -3^s&4&5&2&4&0
+\end{array}
+\]
+The original path has at most one even run at a given $s$. Taking the larger length in each column gives 22 possible even positions. Adding the four odd positions shows that at most 26 individual flips can preserve the deadline, regardless of $m$.
+
+\newpage
+
+\heading{3}{Sending a pattern to a chosen target}
+We prove the existence part of Theorem 2 in a stronger form. Fix $a\ge1$ with $3\nmid a$, and integers $k,d\ge0$. For every sufficiently large $m$, every prescription of at most $k$ digits admits $\gg_{a,k,d}m^d$ distinct completions that first reach $a$ together, in $m+O_{a,k,d}(1)$ ordinary steps. All use a bounded number of odd steps.
+
+\sub{The target equation}
+For a word of $D$ shortcuts with $q$ odd positions $0\le v_1<\cdots<v_q<D$, iteration gives
+\[
+       2^D T^D(x)=3^qx+H,\qquad H=\sum_{i=1}^q 3^{q-i}2^{v_i}.     \tag{2}
+\]
+A positive integer $x=(2^Da-H)/3^q$ follows that word. Indeed the word determines one residue modulo $2^D$ by (1), and (2) determines the same unique residue.
+
+\sub{Leaving a gap near the top}
+For a chosen $t$ fix the $t$ digits after the leading 1, specifying an interval $I\subset[1,2)$ of width $2^{-t}$. Since $\log_2 3$ is irrational, there are integers $q>k+d$ and $C$ with $A=2^Ca/3^q$ strictly inside $I$. Put $D=n+C$.
+
+Leave a band of $L$ unconstrained positions just below those $t$ digits. There are $R=n-t-L$ lower bits. At their prescribed positions choose the required parities by (1). Choose exactly $d$ other free positions in the lower half to have odd parity. Use even parities at all remaining free positions below $R$. This gives $s\le k+d$ odd positions. Add $q-s-1$ odd positions consecutively starting at $R$, then choose the last one, $v$, in the next $2\cdot3^{q-1}$ places to make $H\equiv2^Da\pmod{3^q}$. This works because earlier terms are divisible by 3 and 2 generates the units modulo $3^q$. The latter follows from $\nu_3(4^{3^j}-1)=j+1$ by cubing.
+
+Thus $v<R+q+2\cdot3^{q-1}$. $H/3^q\le 2^v\sum_{i=1}^q 3^{-i}<2^v$. Choose $L$ large enough that $v<D$, the correction $H/(3^q2^n)$ is smaller than the distance from $A$ to the lower end of $I$, and $2^{n-v}>a$. Then $x/2^n$ lies in $I$. Earlier values through the last odd departure exceed $a$ since $T^i(x)\ge x/2^i$. Beyond $v$, choose only even shortcuts. The final halvings first reach $a$ at ordinary time $D+q$.
+
+
+To supply a blank band, start at $t=0$ and choose $L$ large enough for every one of the $2^t$ upper strings. Set $t\gets t+L$ and repeat, for a total of $k+1$ disjoint bands. At least one contains no prescribed digit. All lie above the lower half for sufficiently large $m$. Different choices of the $d$ free positions give different parity words and hence different starts, proving the stated count.
+
+\sub{If one start fails to reach 1}
+Choose a target $a$ on that orbit just after an odd step, so $3\nmid a$. Use the same bands for $a$ and 1, choosing each $L$ large enough for both. Use identical lower parities and upper digits. The two starts differ only in the blank band. Flip its differing bits one at a time. Some flip separates a returning start from one that never reaches 1.
+
+The returning start needs only $m+O(1)$ steps. Every intermediate choice has the same $R$ low bits, hence the same $s\le k+d$ odd departures in the first $R$ shortcuts. Its state then is less than $3^s 2^{t+L+1}$ by (1). This is a fixed finite range, so the states in it that reach 1 have bounded return times. Different choices of the $d$ free positions give disjoint pairs.
+
+The same reduction works for a fixed ceiling $H$. Suppose at arbitrarily large lengths some prescription of at most $k$ bits forces every completion to visit $[1,H]$. An orbit staying above $H$ would supply a target $a>H$ as above. Our paths stay above $a$ until their first visit to $a$, giving a contradiction. So every start visits $[1,H]$. This rules out escape and forces every cycle to meet that finite interval.
+
+\newpage
+
+\heading{4}{How fast starts sit in binary space}
+
+Fix an integer $B\ge0$ and a budget $m+B$ for reaching 1. Writing $q$ for the number of odd departures and $E$ for the number of halvings, we have $2^E\ge3^q2^n$. Hence
+\[
+            q\le Q=\left\lfloor\frac{B+1}{\log_2 6}\right\rfloor .
+\]
+When $Q=0$ only the power of two qualifies. For $Q\ge1$ put $P=2\cdot3^{Q-1}$. The first $n$ shortcuts must exist before or up to the first visit to 1 since $T^j(x)\ge2^{n-j}$.
+\sub{A bounded number of odd positions controls distance}
+Let $\F$ be the set of qualifying $m$-bit starts. The Hamming distance $d(x,y)$ counts differing digits. Put $R=\lceil\log_2(3^Q)\rceil$. For $i=1,\ldots,Q$ let $v_i(x)$ be the position of the $i$th odd departure among the first $n$ shortcuts, or $n$ if absent. These coordinates determine $x$ by (1). We claim
+\[
+                 |v_i(x)-v_i(y)|\le R\big(d(x,y)+Q\big).        \tag{3}
+\]
+After $s\ge1$ odd departures, the carry $c$ is prime to 3 by (1). In any stretch of $R$ common input digits with all-even shortcuts in both paths, the counts at its start must be equal. Indeed if the block of incoming bits is $w$, then $3^s w+c\equiv0\bmod 2^R$. Hence $3^{Q-s}c$ is determined modulo $2^R$. It lies in $[0,3^Q)$, so it is determined exactly. Its power of three determines $s$, with zero corresponding to $s=0$.
+
+Suppose $v_i(x)<v_i(y)$. In the strict interior the counts differ. There are at most $Q-i$ odd positions in the first word and $i-1$ in the second. Removing those and the differing input digits leaves at most $d(x,y)+Q$ runs, each shorter than $R$. This proves (3).
+
+\sub{Changing just one bit}
+For $0\le h\le n$, the largest number of members of $\F$ within $h$ flips of any $m$-bit center is
+\[
+                             \Theta_B\big((1+h)^Q\big).              \tag{4}
+\]
+For the upper bound pick one member in the ball. Every other member is at distance at most $2h$ from it. Equation (3) leaves $O_B(1+h)$ choices per coordinate.
+
+For the lower bound put $M=3^Q$, $D=n+R$. Pick all $Q$ odd positions below $h$, each congruent to $r=D+1+3^{Q-1}$ modulo $P$. There are $\gg_B h^Q$ such tuples for large $h$. Since $2^{P/2}\equiv-1\bmod M$, summing the geometric series gives $H\equiv 2^r(M-1)/2\equiv 2^D\bmod M$. By (2) the value after $n$ shortcuts is $2^R$, the unique representative of $2^{-n}H$ in $[M,2M)$. The time is $n+Q+R\le m+B$. All starts share the bits above the low $h$ digits, since $T^h(x)=2^{D-h}$ determines $\lfloor x/2^h\rfloor$ by (1). The power of two suffices for bounded $h$.
+
+At $B=10$ the exponent is four. In particular any fast start has only a bounded number of one-bit neighbors that still meet the deadline, independent of its length.
+
+\newpage
+
+\heading{5}{How many starts are needed?}
+\sub{Packing odd steps}
+Use the fixed budget and period $P$ of Section 4. During an even shortcut the carry is multiplied by $2^{-1}$ modulo $3^s$. By (1) the carry is the unique representative in $[0,3^s)$. Therefore $P$ even shortcuts restore the state $(s,c)$, also when $s=0$.
+
+Mark the boundaries immediately \emph{after} the $k$ prescribed digits, in order from the right. Number them $1,\ldots,k$. Include boundaries 0 and $k+1$ at the ends of the $n$ digits. Within each segment reduce every run of even shortcuts modulo $P$. Deposit all the removed steps as one run at the end with odd boundary number. This keeps every boundary state and thus every specified digit, by (1). The new parity word gives an input of the same length by restoring the leading 1. It also keeps the total odd count and the endpoint $T^n(x)=3^{s_n}+c_n$, hence the exact hitting time.
+
+All odd steps now lie within $(Q+1)P$ positions of an even-numbered boundary. Only $\lfloor k/2\rfloor$ of these are interior marks. Enumerating those locations and the bounded choices around them gives $O_{k,B}(m^{\lfloor k/2\rfloor})$ rows. This preserves even the patterns attainable under a budget too tight to cover everything.
+
+\sub{A matching lower bound}
+Sample positions $0,P,2P,\ldots<n$. If two consecutive sampled digits differ, at least one odd shortcut lies strictly after the earlier position and at or before the later one. Otherwise their outgoing states agree. Each row therefore changes at most $Q$ times on this sequence.
+
+Take $R$ disjoint pairs of consecutive samples and put $u=\lfloor k/2\rfloor$. On any $u$ pairs one can prescribe $01$ or $10$ independently. For odd $k$ add one more digit arbitrarily. One row accounts for at most $\binom{Q}{u}$ of these $2^u\binom{R}{u}$ requests. With $R$ of order $m/P$ this proves Theorem 2.
+
+
+\sub{Counting a whole length}
+For fixed $B$ and $Q\ge1$ there is a sharper count for the entire fast set,
+\[
+               |\F|=\frac1P\binom nQ+O_B((n+1)^{Q-1}).
+\]
+Words with fewer than $Q$ odd positions in the prefix contribute only to the error term. With exactly $Q$ such positions no further odd departure is affordable. Thus $T^n(x)$ must be $2^{\lceil Q\log_2 3\rceil}$, the only power of two in $[3^Q,2\cdot3^Q)$. This is also sufficient by the definition of $Q$.
+
+Fix the first $Q-1$ odd positions. In (2) with $D=n$, the last power of two must solve a single unit congruence modulo $3^Q$. Exactly one class of positions modulo $P$ works. Counting the last position therefore gives its available length divided by $P$, with error at most one. Summing proves the estimate. At ten extra steps the main term is $\binom n4/54$.
+
+\newpage
+
+\heading{6}{What a logarithmic allowance buys}
+With no deadline, distinct columns are necessary, hence so are $\log_2 n$ rows. Conversely $r$ independent random rows miss a given $k$-bit request with probability $(1-2^{-k})^r$. A union bound over $2^k\binom nk$ requests proves the logarithmic upper bound.
+
+Suppose now that $r=O(\log m)$ rows reach 1 by $m+B$ and cover all pairs. Section 5 gives $\lceil n/P\rceil -1\le rQ$. Thus $n\le P(1+rQ)$ and
+\[
+         B\ge (\log_3 6)\log_2 m-O(\log\log m).                 \tag{5}
+\]
+Indeed if $Q\ge\log_3 m$ the bound already holds, and otherwise $\log(1+rQ)=O(\log\log m)$. To prove an upper bound of the same order we need many possible short endings.
+
+The idea is to start with a short ending, an integer $y$ of just $O(\log m)$ bits that gets to 1 quickly. We construct long predecessors whose high bits copy the binary digits of a fraction formed from $y$. We need enough choices of $y$ that each three-digit request has a positive share of matches.
+
+\sub{Two inputs from Collatz theory}
+The following are the only external Collatz estimates in Theorem 3.
+\begin{itemize}
+\item For every sufficiently large $M$, at least $\delta M$ integers in $(M/3,M)$ reach 1 within $10.42818\ln M$ ordinary steps, for some absolute $\delta>0$ [2].
+\item For adjacent inputs sampled uniformly modulo $2^t$, the chance that the two shortcut paths agree at time $t$ with equal odd counts tends to one [3]. Follow the map even after visiting 1. By (2) equality at the same odd count persists for all integer lifts.
+\end{itemize}
+Double each start in the first input just enough to lie in $[M,2M)$. This costs at most two steps, with multiplicity at most two. We now show that these fast endings, with a little time to spare, can be chosen to satisfy a broad class of tests.
+
+\sub{Fast endpoints have small centered Fourier coefficients}
+Let $w_M(y)$ be 1 up to hitting time $10.44\ln M$, decrease linearly to 0 at $10.5\ln M$, and be zero thereafter, including at $\infty$. Use the same scale $M$ for all $y$. Its mean $p_M$ over $[M,2M)$ is bounded below. With $e(z)=\exp(2\pi i z)$ we claim
+\[
+ \max_{h\in\mathbb Z}
+ \left|\frac1M\sum_{y=M}^{2M-1}(w_M(y)-p_M)e(hy/M)\right|=o(1).
+                                                                    \tag{6}
+\]
+On any fixed interval $[\alpha M,\beta M]$ with $0<\alpha<\beta$, adjacent weights agree except on a fraction $o(1)$. Take $t=\lfloor(\log_2 M)/3\rfloor$ in the second input. Incomplete residue blocks cost $O(2^t/M)=o(1)$. No path has reached 1 that early, and matching odd counts give equal elapsed ordinary times. The same conclusion holds for any bounded shift, or after restricting to a set of positive relative size.
+
+The weight changes by $O(1/\ln M)$ under one ordinary step here. Compare $3y$ with $T(2y+1)=3y+2$, then $2y+1$ with $2y$ to see that $w_M(3y)$ and $w_M(y)$ differ by $o(1)$ in mean absolute value. Bounded shifts on progressions cost $o(1)$ by the same counting estimate.
+
+
+\newpage
+
+\heading{7}{Three digits of a fraction}
+Set $F(u)=w_M(\lfloor M u\rfloor)$ for $1\le u<2$, let $\mu$ have density $1/(u\ln 2)$ there, and let $R(u)=2^{\{\log_2 u+\log_2 3\}}$. Multiplying $\lfloor M R(u)\rfloor$ by 2 or 4 puts it within a bounded distance of $3\lfloor Mu\rfloor$. Thus $\|F\circ R-F\|_{L^1(\mu)}=o(1)$.
+
+Subtract $\int F\,d\mu$. Pairing the result against $G_h(u)=u\ln 2\, e(hu)$ under $\mu$ gives $o(1)$ for each fixed $h$ since $R$ is irrational rotation in $\log_2 u$. Indeed each fixed nonconstant character in that coordinate has correlation $o(1)$ by invariance, and finite sums approximate the test in $L^1$.
+
+For large $|h|$, replace $G_h$ by its average over the first $J$ rotations, for fixed $J$. This costs $o_J(1)$ as $M\to\infty$, uniformly in $h$, since $|G_h|\le2\ln 2$. Distinct summands have inner product $O_J(1/|h|)$, since each fixed positive power of $R$ has two linear branches with slopes different from 1. Integrating the exponential on each branch proves the bound. The squared norm is $O(1/J)+O_J(1/|h|)$. Choose $J$ large, then a fixed frequency threshold large enough for that $J$, then $M$ large for the finitely many lower frequencies and the rotation error. The case $h=0$ permits centering at $p_M$. By periodicity modulo $M$ take $|h|\le M/2$. Integrating the step function gives the discrete coefficient times a phase and $\sin(\pi h/M)/(\pi h/M)$, of magnitude at least $2/\pi$ for $|h|\le M/2$. This proves (6).
+
+\sub{Uniform digits with a power of three as denominator}
+Set $q=\lceil\log_3 n\rceil+4$ and $M=3^q$. Choose $c$ uniformly from $1\le c<M$, $3\nmid c$. Look at the first $n$ binary digits after the point of $c/M$. Any prescription of up to three digits has probability at least $1/20-o(1)$, uniformly in their locations.
+
+Write $f(u)=1$ on $[0,1/2)$ and $-1$ on $[1/2,1)$, extended periodically. The signed digits are $f(2^i c/M)$ for $0\le i<n$. Reflection $c\mapsto M-c$ kills all odd moments. Pair correlations have absolute value at most $1/5+o(1)$, as follows.
+
+Replace $f$ by its degree $H$ Fejér mean. It is bounded by 1 and costs arbitrarily little in mean absolute error by taking $H$ large, then $n$ large. Indeed multiplication by 2 permutes the units and their uniform grids converge to Lebesgue measure. Nonzero Fourier coefficients occur only at odd $u$ and have magnitude at most $2/(\pi |u|)$.
+
+For two exponents at distance $d$, only frequencies with $u+2^d v\equiv0\bmod M/3$ contribute, by summing over all residues and subtracting the multiples of 3. Since $2H^2<M/3$ eventually, all contributing pairs lie on one line by taking determinants. Take the generator $(u_*,v_*)$ of the \emph{congruence lattice on that line}, if there is a contribution. Its entries must be odd. Their absolute product cannot be 1 since 2 has order $2\cdot3^{q-2}>2n$ modulo $M/3$. It cannot be 3 either, by reduction modulo 3.
+
+
+\newpage
+
+\heading{8}{From fractions to fast starts}
+Summing over odd multiples of this generator bounds the correlation in absolute value by
+\[
+      \sum_{\substack{j\in\mathbb Z\\j\ {\rm odd}}}
+        \frac{4}{\pi^2 j^2 |u_*v_*|}
+        =\frac{1}{|u_*v_*|}\le\frac15 .
+\]
+Expand the product of the three signed digit indicators. The probability of each triple is at least $(1-3/5)/8-o(1)=1/20-o(1)$, as claimed.
+
+This remains true if $c$ is drawn with weight $w_M(M+c)$. Indeed use the same bounded Fejér polynomials. For fixed $H$ their product has bounded Fourier coefficient sum, uniformly after any dilations. Multiply by the unit indicator $(2-e(c/3)-e(-c/3))/3$ and use (6). Every weighted average before normalization is the ordinary average times $p_M$, up to $o(1)$ and the approximation error. Since $0\le w_M\le1$, the unnormalized error is at most the unweighted mean error. The denominator is $2p_M/3+o(1)$ and stays bounded below. Fix $H$ first, then let $M$ tend to infinity. Thus $70\ln n$ independent draws, rounded up, suffice to realize all triples for large $n$: the chance of missing any is at most $8\binom n3(1-1/21)^{70\ln n}<1$.
+
+\sub{Matching the lower end}
+We turn each chosen $y=M+c$ into three $m$-bit starts satisfying $T^n(x)=y$ with $q$ odd departures. Put $L=6q+10$. If the last odd departure is before position $b$, the remaining $n-b$ halvings give $T^b(x)=2^{n-b}y=M\lfloor x/2^b\rfloor+c_b$ with $0\le c_b<M$, so
+\[
+          \lfloor x/2^b\rfloor=\lfloor 2^{n-b}y/M\rfloor .        \tag{7}
+\]
+Construct the first start with $q$ odd positions in $[0,L)$, one in each successive block of six. Begin at $U=2^ny$ and peel the blocks from highest to lowest. Choose $v$ in each block with $(U-2^v)/3$ integral and prime to 3, then replace $U$ by it. Two of the six choices work since 2 generates the units modulo 9. At the last block integrality alone suffices.
+
+For the other two starts put the first odd at $v_1=0$ or 1 and the remaining $q-1$ odd positions in successive six-place blocks starting at $L$. In the lowest such block solve $2^v\equiv U-3\cdot 2^{v_1}\pmod9$, so that two final divisions by 3 are possible. The positions are all below $2L<n$. In each construction the result is the integer in (2), and has $m$ bits since $0<H/M<2^{2L}$ while $2^n y/M$ lies between $2^n+2^n/M$ and $2^{n+1}$. Here $2^{2L}<2^n/M$ for sufficiently large $n$.
+
+By (7) the first version realizes any chosen digits above the lowest $L$ places. The two other versions agree with the fraction above the lowest $2L$ places. Below $L$ their strings are $-1/3$ and $-2/3$ modulo $2^L$, hence complementary since their sum is $-1$. These three versions cover all requests with at most one bit below $2L$.
+
+
+\newpage
+
+\heading{9}{Completing the cover}
+If at least two requested positions are below $2L$, the middle position of any such triple is below $2L$ as well. Take the constant-budget family in Section 5 for triples. Its only free interior center is the boundary after this middle bit. Restricting that boundary to $O(L)$ possibilities gives $O(L)$ more rows covering all remaining requests.
+
+Finally, each of the starts from Section 8 reaches 1 within
+\[
+            n+q+10.5\ln M
+     = m+\left(\frac{1}{\log_2 3}+10.5\ln 2\right)\log_2 m+O(1)
+\]
+ordinary steps. The coefficient is below 8. Together with (5) this proves Theorem 3. The density constant affects the onset of this argument. The finite examples below use no density estimate.
+
+\sub{Two lists you can check at 100 bits}
+Each half below covers all $4\binom{99}{2}=19{,}404$ requests. The left half reaches 1 by step 110. Every path on the right exceeds $2^{154}$ and takes over 2,000 steps. Starts are hexadecimal.
+\diagram{deck}
+
+There are 93,640 starts meeting the 110-step deadline. To count them, start with weight one at $(0,0)$. For each of the 99 positions add the weight of every state to its two successors in (1). Discard $s>4$ since $6^5>2^{11}$. At the end keep states with $\tau(3^s+c)\le11-s$.
+
+\sub{References and checks}
+{\small
+[1] NIST. \href{https://math.nist.gov/coveringarrays/coveringarray.html}{What is a covering array?} Binary arrays and combinatorial testing.
+
+[2] R.~Banthia. \href{https://github.com/anotb/collatz-density}{Explicit density bounds for Collatz convergence}, logarithmic time for odd starts in $(N/3,N)$. Only a positive fraction at a logarithmic rate is used.
+
+[3] A.~Petojevi\'c and S.~Tamura. \href{https://arxiv.org/abs/2611.39424}{Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps}, Theorem 13.19 at $(2,3)$ with shift 1. See also D.~Leen's \href{https://doi.org/10.5281/zenodo.23268751}{synchronization argument}.
+
+In Lean, \code{two\_bits\_iff} proves Theorem 1, \code{high\_bits} gives the general peak and time bounds, \code{one\_bit} checks the consecutive pair, and \code{contrast} verifies both choices for every prescription.}
+
+
+
+\newpage
+
+\heading{A}{How much can one bit change?}
+Pick any two of the 99 free positions and fix their values. In at least one row below, $x$ matches those choices and adding $\Delta$ changes neither. In every row $\Delta$ is a power of two at most 8 and the corresponding digit of $x$ is zero. Thus $x$ and $x+\Delta$ differ in exactly one of their 100 digits. The last two columns give their first visits to 1, in ordinary steps.
+
+\diagram{flips}
+
+\sub{Why 1,289 is the best guarantee}
+The 42 pairs prove that 1,289 steps can always be attained or exceeded while the shorter path takes at most 110. This is the statement checked by \code{Scattered.flip} in Lean. The following separate calculation proves optimality even if \emph{any} one unprescribed digit may be flipped in either direction.
+
+Require bits 22 and 31, counting from 0 on the right, to be 1. These are bits 78 and 69 from the left. Exactly 3,388 starts meet those conditions and the 110-step deadline. For each start, flip each of the other 97 free digits. Among the $3{,}388\cdot97=328{,}636$ resulting paths, counted with multiplicity, the largest first-visit time is 1,289. It occurs 55 times.
+
+\sub{Checking the finite calculation}
+The program \code{check\_flips.py} generates the starts backwards and checks their count using (1). A fast start has at most four odd steps. To undo one odd step and the following halvings from an endpoint $z$, use $(2^e z-1)/3$ with $e\ge1$, integral result greater than 1. Each such result is odd and exceeds $z/2$. With $r$ odd steps left to undo, a value at least $2^{100+r}$ is too large to lead to a 100-bit start. Finally double each odd predecessor to the desired width. Include the power of two separately.
+
+The check follows each modified start up to its first visit to 1. Each shortcut $T$ includes a halving, preceded by $3x+1$ for odd inputs. The program takes twelve shortcuts together when the value is at least $2^{12}$. No visit can be skipped since a shortcut divides by at most two. For $z=2^{12}u+v$, $0\le v<2^{12}$, the resulting value is $3^s u+T^{12}(v)$ with $s$ odd departures on the low word. The block costs $12+s$ ordinary steps.
+\end{document}

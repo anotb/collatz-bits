@@ -1,0 +1,17 @@
+name = "CollatzBits"
+version = "1.0.0"
+defaultTargets = ["Audit"]
+
+[[lean_lib]]
+name = "Bits"
+srcDir = "lean"
+globs = ["Bits", "Small", "Bases", "Lifts", "Upper", "Lower", "TwoBits", "Example", "Height", "HighBits", "Long", "Contrast", "Flip", "Perturb", "Unused", "AllLengths"]
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Audit"
