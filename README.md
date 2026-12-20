@@ -8,7 +8,7 @@ Why 110? Set the third and fourth digits from the left to 1. Even the fastest co
 
 The same rule works for any bit length $m\ge 8$. The smallest deadline that works for every choice is exactly $m+10$.
 
-[Paper (PDF)](output/pdf/fast-bits.pdf) · [Interactive example](https://collatz-bits.an0t.chatgpt.site/) · [Lean statements](Challenge.lean) · [Proofs](Solution.lean)
+[Paper (PDF)](output/pdf/fast-bits.pdf) · [Interactive example](https://collatz-bits.unsol.dev/) · [Lean statements](Challenge.lean) · [Proofs](Solution.lean)
 
 ## What one more bit can do
 
