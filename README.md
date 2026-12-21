@@ -85,6 +85,8 @@ python -IB check_geometry.py
 
 The first command builds in an empty temporary directory, replays each module, checks the axioms and compares all three lists with the Lean source. An optional argument gives the toolchain bin directory. The second checks the constructors against ordinary trajectories and compares small counts with exhaustive searches. The third checks all 42 pairs and the sharpness calculation in Appendix A. The fourth tests the grid and counting identities at small dimensions.
 
+For an optional independent check, run `python -IB check_deadline_100.py`. Inverting ordinary steps from 1 leaves 98 of the 19,404 two-bit prescriptions uncovered at 109 steps and none at 110.
+
 | File | Contents |
 | --- | --- |
 | [Small](lean/Small.lean), [Bases](lean/Bases.lean) | Ordinary map, hitting times and finite examples |
